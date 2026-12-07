@@ -104,8 +104,30 @@ def loocv_mse(estimator, X, y):
     mse = mean_squared_error(y_arr,held_out_preds)
     return round(float(mse),2)
 
-# Step 5 - cv_spread_by_k (not yet solved)
-# TODO: implement
+# Step 5 - cv_spread_by_k
+import numpy as np
+
+def cv_spread_by_k(estimator, X, y, ks, seeds):
+    # TODO: {k: (mean of cv estimate over seeds, std ddof=1 over seeds)} rounded to 1 decimal
+    seed_list = list(seeds)
+    if not seed_list:
+        raise ValueError("seeds must not be Empty")
+    result = {}
+    for k in ks:
+        means = [
+            cv_mse(estimator,X,y,k=k,random_state = seed)[0]
+            for seed in seed_list
+        ]
+        mean_val = float(np.mean(means))
+        std_val = float(np.std(means,ddof = 1)) if len(means) > 1 else 0.0
+        result[k] = (round(mean_val, 1), round(std_val, 1))
+    return result
+def compare_with_loocv(estimator, X, y, ks, seeds):
+    # TODO: {'loocv': loocv_mse(...), 'kfold': cv_spread_by_k(...)}
+    return {
+        "loocv" : loocv_mse(estimator,X,y),
+        "kfold" : cv_spread_by_k(estimator,X,y,ks = ks, seeds = seeds)
+    }
 
 # Step 6 - bootstrap_coefficients (not yet solved)
 # TODO: implement
