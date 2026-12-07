@@ -74,8 +74,35 @@ def curve_spread(X, y, feature, degrees, seeds):
         spread[degree] = round(float(max(values) - min(values)),1)
     return spread
 
-# Step 4 - cv_mse (not yet solved)
-# TODO: implement
+# Step 4 - cv_mse
+import numpy as np
+from sklearn.model_selection import KFold, LeaveOneOut, cross_val_score
+from sklearn.metrics import mean_squared_error
+def cv_mse(estimator, X, y, k=5, random_state=0):
+    # TODO: shuffled KFold; cross_val_score with neg MSE; return (mean, se) rounded to 2 decimals
+    if k < 2:
+        raise ValueError("k must be at least 2 to compute sample standard error.")
+    kf = KFold(n_splits = k , shuffle = True , random_state = random_state)
+    scores = cross_val_score(estimator,X,y,cv = kf,scoring = "neg_mean_squared_error")
+    fold_mses = -scores
+    mean_mse = float(np.mean(fold_mses))
+    se = float(np.std(fold_mses,ddof = 1)) / np.sqrt(k)
+    return mean_mse,se
+def loocv_mse(estimator, X, y):
+    # TODO: LeaveOneOut; mean squared error over held-out points, rounded to 2 decimals
+    loo = LeaveOneOut()
+    y_arr = np.asarray(y)
+    held_out_preds = np.empty_like(y_arr,dtype = float)
+    for train_idx,test_idx in loo.split(X,y):
+        if isinstance(X,pd.DataFrame):
+            X_tr,X_te = X.iloc[train_idx],X.iloc[test_idx]
+        else:
+            X_tr,X_te = X[train_idx],X[test_idx]
+        y_tr = y.iloc[train_idx] if isinstance(y,pd.Series) else y_arr[train_idx]
+        estimator.fit(X_tr,y_tr)
+        held_out_preds[test_idx] = estimator.predict(X_te)
+    mse = mean_squared_error(y_arr,held_out_preds)
+    return round(float(mse),2)
 
 # Step 5 - cv_spread_by_k (not yet solved)
 # TODO: implement
