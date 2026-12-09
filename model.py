@@ -169,8 +169,32 @@ def ols_standard_errors(X, y):
     se = np.sqrt(np.diag(cov_beta)[1:])
     return np.round(se,2)
 
-# Step 7 - stepwise_path (not yet solved)
-# TODO: implement
+# Step 7 - stepwise_path
+from sklearn.feature_selection import SequentialFeatureSelector
+from sklearn.linear_model import LinearRegression
+
+def select_features(X, y, k, direction, cv):
+    # TODO: SequentialFeatureSelector with neg MSE scoring; return the selected column names
+    n_features = X.shape[1]
+    if not(1 <= k <= n_features):
+        raise ValueError(f"k must be between 1 and {n_features} , get{k}")
+    if k == n_features:
+        return list(X.columns)
+    selector = SequentialFeatureSelector(estimator=LinearRegression(),n_features_to_select=k,cv=cv,scoring="neg_mean_squared_error")
+    selector.fit(X,y)
+    mask = selector.get_support()
+    return list(X.columns[mask])
+
+
+def stepwise_path(X, y, direction, cv):
+    # TODO: {k: selected features} for k = 1..p-1, plus k = p -> all columns
+    all_cols = list(X.columns)
+    p = len(all_cols)
+    path = {}
+    for k in range(1,p):
+        path[k] = select_features(X,y,k=k,direction=direction,cv=cv)
+    path[p] = all_cols
+    return path
 
 # Step 8 - score_path (not yet solved)
 # TODO: implement
