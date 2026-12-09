@@ -196,8 +196,34 @@ def stepwise_path(X, y, direction, cv):
     path[p] = all_cols
     return path
 
-# Step 8 - score_path (not yet solved)
-# TODO: implement
+# Step 8 - score_path
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import cross_val_score
+
+def score_path(X, y, path, cv):
+    # TODO: (sizes, means, ses) with neg MSE cross_val_score on X[path[k]] per size
+    sizes = sorted(path.keys())
+    means = []
+    ses = []
+    for k in sizes:
+        cols = path[k]
+        neg_mean_squared_error = cross_val_score(estimator=LinearRegression(),X = X[cols],y = y,cv = cv, scoring="neg_mean_squared_error",)
+        mse_scores = -neg_mean_squared_error
+        n_folds = len(mse_scores)
+
+        mean_mse = float(np.mean(mse_scores))
+        se_mse = float(np.std(mse_scores,ddof=1)/np.sqrt(n_folds))
+        means.append(round(mean_mse,1))
+        ses.append(round(se_mse,1))
+    return sizes,means,ses
+
+def best_size(sizes, means):
+    # TODO: the size with the smallest mean
+    if not sizes or len(sizes) != len(means):
+        raise ValueError("sizes and means must be non-empty and of equal length")
+    best_indx = int(np.argmin(means))
+    return sizes[best_indx]
 
 # Step 9 - one_se_rule (not yet solved)
 # TODO: implement
