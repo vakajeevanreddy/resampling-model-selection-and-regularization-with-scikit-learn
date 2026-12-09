@@ -129,8 +129,45 @@ def compare_with_loocv(estimator, X, y, ks, seeds):
         "kfold" : cv_spread_by_k(estimator,X,y,ks = ks, seeds = seeds)
     }
 
-# Step 6 - bootstrap_coefficients (not yet solved)
-# TODO: implement
+# Step 6 - bootstrap_coefficients
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+def bootstrap_coefficients(X, y, n_boot=200, random_state=0):
+    # TODO: rng.integers(0, n, n) per replicate; fit LinearRegression on the resample; (n_boot, p) coefs
+    X_arr = np.asarray(X,dtype = float)
+    y_arr = np.asarray(y,dtype = float)
+    n,p = X_arr.shape
+    rng = np.random.default_rng(random_state)
+    coef = np.empty((n_boot,p),dtype = float)
+    for b in range(n_boot):
+        idx = rng.integers(0,n,n)
+        model = LinearRegression()
+        model.fit(X_arr[idx],y_arr[idx])
+        coef[b] = model.coef_
+    return coef
+
+def bootstrap_se(coefs):
+    # TODO: std over replicates (ddof=1), rounded to 2 decimals
+    se = np.std(coefs,ddof = 1,axis = 0)
+    return np.round(se,2)
+
+def ols_standard_errors(X, y):
+    # TODO: sqrt(sigma2 * diag((A^T A)^-1)) without the intercept entry, rounded to 2 decimals
+    X_arr = np.asarray(X,dtype = float)
+    y_arr = np.asarray(y,dtype = float)
+    n,p = X_arr.shape
+    if n <=p+1:
+        raise ValueError("n must be greater than p + 1 to estimate residual variance.")
+    A = np.column_stack([np.ones(n,dtype = float),X_arr])
+    beta,_,_,_ = np.linalg.lstsq(A,y_arr,rcond = None)
+    residuals = y_arr - A @ beta
+    rss = float(np.sum(residuals ** 2))
+    sigma2_hat = rss / (n - p - 1)
+
+    cov_beta = sigma2_hat * np.linalg.inv(A.T @ A)
+    se = np.sqrt(np.diag(cov_beta)[1:])
+    return np.round(se,2)
 
 # Step 7 - stepwise_path (not yet solved)
 # TODO: implement
