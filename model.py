@@ -225,8 +225,35 @@ def best_size(sizes, means):
     best_indx = int(np.argmin(means))
     return sizes[best_indx]
 
-# Step 9 - one_se_rule (not yet solved)
-# TODO: implement
+# Step 9 - one_se_rule
+import numpy as np
+
+
+def one_se_rule(values, means, ses, prefer="smaller"):
+    # TODO: threshold = best mean + its se; among values with mean <= threshold return min or max per prefer
+    if not (len(values) == len(means) == len(ses)) or len(values) == 0:
+        raise ValueError("values, means, and ses must be non-empty and of equal length.")
+    if prefer not in ("smaller", "larger"):
+        raise ValueError("prefer must be smaller or larger")
+
+    i_min = min(range(len(means)), key=lambda i: means[i])
+    threshold = means[i_min] + ses[i_min]
+    eligible = [val for val, m in zip(values, means) if m <= threshold]
+    if not eligible:
+        eligible = [values[i_min]]
+
+    return min(eligible) if prefer == "smaller" else max(eligible)
+
+
+def choose_subset(X, y, direction, cv):
+    path = stepwise_path(X, y, direction, cv)
+    sizes, means, ses = score_path(X, y, path, cv)
+
+    size_min = best_size(sizes, means)
+    size_1se = one_se_rule(sizes, means, ses, prefer="smaller")
+    features_1se = path[size_1se]
+
+    return size_min, size_1se, features_1se
 
 # Step 10 - ridge_path (not yet solved)
 # TODO: implement
