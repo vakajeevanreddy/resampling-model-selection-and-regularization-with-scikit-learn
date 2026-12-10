@@ -255,8 +255,39 @@ def choose_subset(X, y, direction, cv):
 
     return size_min, size_1se, features_1se
 
-# Step 10 - ridge_path (not yet solved)
-# TODO: implement
+# Step 10 - ridge_path
+import numpy as np
+from sklearn.linear_model import Ridge
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+def ridge_model(alpha):
+    # TODO: StandardScaler -> Ridge(alpha)
+    return make_pipeline(StandardScaler(),Ridge(alpha = alpha))
+
+def ridge_path(X, y, alphas):
+    # TODO: (len(alphas), p) coefficient matrix from fitted models
+    X_arr = np.asarray(X)
+    y_arr = np.asarray(y)
+    coefs = []
+    for alpha in alphas:
+        model = ridge_model(alpha)
+        model.fit(X_arr,y_arr)
+        ridge_coef = model.named_steps["ridge"].coef_
+        coefs.append(np.ravel(ridge_coef))
+    if not coefs:
+        p = X_arr.shape[1] if X_arr.ndim == 2 else 0
+        return np.empty((0,p),dtype = float)
+    return np.vstack(coefs)
+
+
+
+
+def coef_norms(path):
+    # TODO: L2 norm per row, rounded to 2 decimals
+    path_arr = np.asarray(path,dtype = float)
+    norm = np.linalg.norm(path_arr,ord = 2 , axis = 1)
+    return np.round(norm,2)
 
 # Step 11 - cv_curve (not yet solved)
 # TODO: implement
