@@ -289,8 +289,36 @@ def coef_norms(path):
     norm = np.linalg.norm(path_arr,ord = 2 , axis = 1)
     return np.round(norm,2)
 
-# Step 11 - cv_curve (not yet solved)
-# TODO: implement
+# Step 11 - cv_curve
+import numpy as np
+from sklearn.model_selection import cross_val_score
+
+
+def cv_curve(make_model, X, y, values, cv):
+    means = []
+    ses = []
+
+    for value in values:
+        model = make_model(value)
+        scores = cross_val_score(model, X, y, cv=cv, scoring="neg_mean_squared_error")
+        scores_arr = np.asarray(scores, dtype=float)
+        n = scores_arr.size
+
+        mean_score = float(np.mean(scores_arr))
+        se_score = float(np.std(scores_arr, ddof=1) / np.sqrt(n)) if n > 1 else 0.0
+
+        means.append(round(mean_score, 1))
+        ses.append(round(se_score, 1))
+
+    return means, ses
+
+
+def choose_penalty(make_model, X, y, values, cv):
+    means, ses = cv_curve(make_model, X, y, values, cv)
+    best_idx = int(np.argmax(means))
+    value_min = values[best_idx]
+    value_1se = one_se_rule(values, means, ses, prefer="larger")
+    return value_min, value_1se
 
 # Step 12 - lasso_path (not yet solved)
 # TODO: implement
