@@ -295,12 +295,17 @@ from sklearn.model_selection import cross_val_score
 
 
 def cv_curve(make_model, X, y, values, cv):
+    """Cross-validate a model builder across a grid of hyperparameter values.
+
+    Returns (means, ses) as lists of floats rounded to 1 decimal place using
+    positive mean squared error and fold standard error.
+    """
     means = []
     ses = []
 
     for value in values:
         model = make_model(value)
-        scores = cross_val_score(model, X, y, cv=cv, scoring="neg_mean_squared_error")
+        scores = -cross_val_score(model, X, y, cv=cv, scoring="neg_mean_squared_error")
         scores_arr = np.asarray(scores, dtype=float)
         n = scores_arr.size
 
@@ -314,10 +319,14 @@ def cv_curve(make_model, X, y, values, cv):
 
 
 def choose_penalty(make_model, X, y, values, cv):
-    means, ses = cv_curve(make_model, X, y, values, cv)
-    best_idx = int(np.argmax(means))
-    value_min = values[best_idx]
-    value_1se = one_se_rule(values, means, ses, prefer="larger")
+    """Return (value_min, value_1se) using CV MSE and the one-SE rule."""
+    values_list = list(values)
+    means, ses = cv_curve(make_model, X, y, values_list, cv)
+
+    best_idx = int(np.argmin(means))
+    value_min = values_list[best_idx]
+    value_1se = one_se_rule(values_list, means, ses, prefer="larger")
+
     return value_min, value_1se
 
 # Step 12 - lasso_path (not yet solved)
