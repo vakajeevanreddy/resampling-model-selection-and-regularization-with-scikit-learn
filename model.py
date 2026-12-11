@@ -403,7 +403,10 @@ def pls_predict(model, X):
 
 
 def best_components(components, means, ses):
-    return one_se_rule(components, means, ses, prefer="smaller")
+    i_min = min(range(len(means)), key=lambda i: means[i])
+    m_min = components[i_min]
+    m_1se = one_se_rule(components, means, ses, prefer="smaller")
+    return m_min, m_1se
 
 # Step 15 - fit_all (not yet solved)
 # TODO: implement
