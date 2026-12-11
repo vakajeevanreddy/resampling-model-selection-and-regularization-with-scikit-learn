@@ -362,8 +362,30 @@ def lasso_cv(X, y, cv):
     selected = nonzero_features(lasso.coef_,names)
     return alpha,selected
 
-# Step 13 - pcr_model (not yet solved)
-# TODO: implement
+# Step 13 - pcr_model
+import numpy as np
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+def pcr_model(n_components):
+    # TODO: StandardScaler -> PCA(n_components) -> LinearRegression
+    return make_pipeline(StandardScaler(),PCA(n_components=n_components),LinearRegression())
+
+def explained_variance(X):
+    # TODO: cumulative explained variance ratio of a full PCA on scaled X, rounded to 3 decimals
+    pipe = make_pipeline(StandardScaler(),PCA())
+    pipe.fit(X)
+    pca = pipe.named_steps["pca"]
+    return np.round(np.cumsum(pca.explained_variance_ratio_),3)
+
+def pcr_curve(X, y, cv):
+    # TODO: (components 1..p, means, ses) via cv_curve
+    p = X.shape[1]
+    components = list(range(1,p+1))
+    means,ses = cv_curve(pcr_model,X,y,components,cv)
+    return components,means,ses
 
 # Step 14 - pls_model (not yet solved)
 # TODO: implement
