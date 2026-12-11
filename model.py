@@ -387,8 +387,28 @@ def pcr_curve(X, y, cv):
     means,ses = cv_curve(pcr_model,X,y,components,cv)
     return components,means,ses
 
-# Step 14 - pls_model (not yet solved)
-# TODO: implement
+# Step 14 - pls_model
+import numpy as np
+from sklearn.cross_decomposition import PLSRegression
+
+def pls_model(n_components):
+    # TODO: PLSRegression(n_components, scale=True)
+    return PLSRegression(n_components=n_components,scale=True)
+
+def pls_curve(X, y, cv):
+    # TODO: (components 1..p, means, ses) via cv_curve
+    p = X.shape[1]
+    components = list(range(1, p + 1))
+    means, ses = cv_curve(pls_model, X, y, components, cv)
+    return components, means, ses
+
+def pls_predict(model, X):
+    # TODO: 1-D predictions
+    return np.asarray(model.predict(X)).ravel()
+
+def best_components(components, means, ses):
+    # TODO: (argmin component count, one-SE count preferring smaller)
+    return one_se_rule(components,means,ses,prefer = "smaller")
 
 # Step 15 - fit_all (not yet solved)
 # TODO: implement
