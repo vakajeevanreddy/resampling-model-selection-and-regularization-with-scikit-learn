@@ -329,8 +329,38 @@ def choose_penalty(make_model, X, y, values, cv):
 
     return value_min, value_1se
 
-# Step 12 - lasso_path (not yet solved)
-# TODO: implement
+# Step 12 - lasso_path
+import numpy as np
+from sklearn.linear_model import Lasso, LassoCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+def lasso_model(alpha):
+    # TODO: StandardScaler -> Lasso(alpha, max_iter=20000)
+    return make_pipeline(StandardScaler(), Lasso(alpha=alpha, max_iter=20000))
+def lasso_path(X, y, alphas):
+    # TODO: coefficient matrix over alphas
+    coefs = []
+    for alpha in alphas:
+        model = lasso_model(alpha)
+        model.fit(X,y)
+        coefs.append(model.named_steps["lasso"].coef_)
+    return np.asarray(coefs)
+
+def nonzero_features(coef, names, tol=1e-8):
+    # TODO: names with |coef| > tol
+    coef_array = np.asarray(coef)
+    return [name for name,val in zip(names,coef_array) if abs(val)>tol]
+
+def lasso_cv(X, y, cv):
+    # TODO: StandardScaler -> LassoCV(cv, max_iter=20000, random_state=0); return (alpha_ rounded 4, nonzero names)
+    model = make_pipeline(StandardScaler(),LassoCV(cv = cv,max_iter=20000,random_state=0))
+    model.fit(X,y)
+    lasso = model.named_steps["lassocv"]
+    alpha = round(float(lasso.alpha_),4)
+    names = list(X.columns) if hasattr(X,"columns") else list(range(X.shape[1]))
+    selected = nonzero_features(lasso.coef_,names)
+    return alpha,selected
 
 # Step 13 - pcr_model (not yet solved)
 # TODO: implement
