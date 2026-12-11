@@ -408,8 +408,44 @@ def best_components(components, means, ses):
     m_1se = one_se_rule(components, means, ses, prefer="smaller")
     return m_min, m_1se
 
-# Step 15 - fit_all (not yet solved)
-# TODO: implement
+# Step 15 - fit_all
+import numpy as np
+from sklearn.linear_model import LinearRegression, LassoCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+def fit_all(X, y, cv, alphas):
+    # TODO: {'ols', 'forward_1se', 'ridge_1se', 'lasso_cv', 'pcr_1se', 'pls_1se'} -> (fitted model, features, setting)
+    all_features = list(X.columns) if hasattr(X,"columns") else list(range(X.shape[1]))
+    ols_model = LinearRegression().fit(X[all_features],y)
+
+    _,size_1se,features_1se = choose_subset(X,y,"forward",cv)
+    fwd_features = list(features_1se)
+    forward_model = LinearRegression().fit(X[fwd_features],y)
+
+    _,alpha_1se = choose_penalty(ridge_model,X,y,alphas,cv)
+    ridge_fitted = ridge_model(alpha_1se).fit(X[all_features],y)
+
+    lasso_pipeline = make_pipeline(StandardScaler(),
+    LassoCV(cv=cv, max_iter=20000, random_state=0),).fit(X[all_features], y)
+    lasso_alpha = round(float(lasso_pipeline.named_steps["lassocv"].alpha_),4)
+
+    pcr_comps,pcr_means,pcr_ses = pcr_curve(X,y,cv)
+    _,pcr_n_1se = best_components(pcr_comps,pcr_means,pcr_ses)
+    pcr_fitted = pcr_model(pcr_n_1se).fit(X[all_features],y)
+
+    pls_comps,pls_means,pls_ses = pls_curve(X,y,cv)
+    _,pls_n_1se = best_components(pls_comps,pls_means,pls_ses)
+    pls_fitted = pls_model(pls_n_1se).fit(X[all_features],y)
+
+    return {
+        "ols": (ols_model, all_features, None),
+        "forward_1se": (forward_model, fwd_features, size_1se),
+        "ridge_1se": (ridge_fitted, all_features, alpha_1se),
+        "lasso_cv": (lasso_pipeline, all_features, lasso_alpha),
+        "pcr_1se": (pcr_fitted, all_features, pcr_n_1se),
+        "pls_1se": (pls_fitted, all_features, pls_n_1se),
+    }
 
 # Step 16 - test_report (not yet solved)
 # TODO: implement
