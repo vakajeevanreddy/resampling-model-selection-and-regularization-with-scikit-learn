@@ -295,11 +295,6 @@ from sklearn.model_selection import cross_val_score
 
 
 def cv_curve(make_model, X, y, values, cv):
-    """Cross-validate a model builder across a grid of hyperparameter values.
-
-    Returns (means, ses) as lists of floats rounded to 1 decimal place using
-    positive mean squared error and fold standard error.
-    """
     means = []
     ses = []
 
@@ -399,7 +394,7 @@ def pls_curve(X, y, cv):
     # TODO: (components 1..p, means, ses) via cv_curve
     p = X.shape[1]
     components = list(range(1, p + 1))
-    means, ses = cv_curve(pls_model, X, y, components, cv)
+    means, ses = cv_curve(make_model, X, y, components, cv)
     return components, means, ses
 
 def pls_predict(model, X):
