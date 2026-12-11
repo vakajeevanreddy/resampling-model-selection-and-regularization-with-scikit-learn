@@ -447,6 +447,56 @@ def fit_all(X, y, cv, alphas):
         "pls_1se": (pls_fitted, all_features, pls_n_1se),
     }
 
-# Step 16 - test_report (not yet solved)
-# TODO: implement
+# Step 16 - test_report
+import numpy as np
+
+
+def _select_test_cols(X_test, features):
+    if hasattr(X_test, "columns"):
+        return X_test[list(features)]
+    return X_test[:, list(features)]
+
+
+def _nonzero_feature_count(name, model, features, setting):
+    if name == "lasso_cv":
+        lasso = getattr(model, "named_steps", {}).get("lassocv", model)
+        coef = np.asarray(lasso.coef_).ravel()
+        return int(np.count_nonzero(coef))
+    if name == "forward_1se":
+        return int(setting)
+    return len(features)
+
+
+def test_report(models, X_test, y_test):
+    # TODO: name -> {'rmse', 'n_features', 'setting'} using each model's own features list
+    y_true = np.asarray(y_test, dtype=float).ravel()
+    report = {}
+    for name, (model, features, setting) in models.items():
+        X_sub = _select_test_cols(X_test, features)
+        preds = np.asarray(model.predict(X_sub), dtype=float).ravel()
+        rmse = float(np.sqrt(np.mean((y_true - preds) ** 2)))
+        n_features = _nonzero_feature_count(name, model, features, setting)
+        report[name] = {
+            "rmse": round(rmse, 1),
+            "n_features": n_features,
+            "setting": setting,
+        }
+    return report
+
+
+def best_method(report):
+    # TODO: name with the smallest rmse
+    return min(report.items(), key=lambda item: item[1]["rmse"])[0]
+
+
+def format_table(report):
+    # TODO: lines sorted by rmse, formatted as specified
+    sorted_items = sorted(report.items(), key=lambda item: item[1]["rmse"])
+    lines = []
+    for name, info in sorted_items:
+        rmse = float(info["rmse"])
+        n = int(info["n_features"])
+        setting = info["setting"]
+        lines.append(f"{name:12s} rmse={rmse:6.1f} features={n:2d} setting={setting}")
+    return lines
 
